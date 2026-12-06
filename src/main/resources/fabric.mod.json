@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "insanetg",
+  "version": "${version}",
+  "name": "InsaneTg",
+  "description": "InsaneTg client mod by YADAV. Press a key to open the menu, then record every loaded chunk (blocks, states, block entities) to a file with an external file index. Spawner coordinates are also sent to Telegram.",
+  "authors": ["YADAV"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.insanetg.client.InsaneTgClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": "${loader}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}"
+  }
+}
