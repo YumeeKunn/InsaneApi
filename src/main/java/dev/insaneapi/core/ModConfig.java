@@ -1,4 +1,4 @@
-package dev.insanetg.core;
+package dev.insaneapi.core;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * User settings, persisted as JSON in config/insanetg.json.
+ * User settings, persisted as JSON in config/insaneapi.json.
  * All keys and UI strings are English.
  */
 public final class ModConfig {

@@ -1,8 +1,8 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.insanetg.core.IndexStore;
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.IndexStore;
+import dev.insaneapi.core.ModConfig;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
@@ -21,9 +21,9 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class InsaneTgClient implements ClientModInitializer {
+public final class InsaneApiClient implements ClientModInitializer {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("InsaneTg");
+    public static final Logger LOGGER = LoggerFactory.getLogger("InsaneApi");
 
     public static ModConfig CONFIG;
     public static IndexStore INDEX;
@@ -36,7 +36,7 @@ public final class InsaneTgClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Path gameDir = FabricLoader.getInstance().getGameDir();
-        Path dumpDir = gameDir.resolve("insane-tg");
+        Path dumpDir = gameDir.resolve("insane-api");
         // Migrate data recorded by older builds (pre-rename folder) when present
         try {
             Path legacy = gameDir.resolve("chunkdumps");
@@ -50,7 +50,7 @@ public final class InsaneTgClient implements ClientModInitializer {
         } catch (Throwable ignored) {
         }
 
-        Path configPath = FabricLoader.getInstance().getConfigDir().resolve("insanetg.json");
+        Path configPath = FabricLoader.getInstance().getConfigDir().resolve("insaneapi.json");
         CONFIG = ModConfig.load(configPath);
         INDEX = new IndexStore(dumpDir.resolve("index.json"));
         INDEX.load();
@@ -62,26 +62,26 @@ public final class InsaneTgClient implements ClientModInitializer {
 
         //? if >=26.3 {
         KeyMapping.Category category = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("insanetg", "main"));
+                Identifier.fromNamespaceAndPath("insaneapi", "main"));
         openKeyL = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.insanetg.open", InputConstants.Type.KEYBOARD, 340, category));
+                "key.insaneapi.open", InputConstants.Type.KEYBOARD, 340, category));
         openKeyR = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.insanetg.open_right", InputConstants.Type.KEYBOARD, 344, category));
+                "key.insaneapi.open_right", InputConstants.Type.KEYBOARD, 344, category));
         //?} else {
         /*//? if >=26.1 {
         KeyMapping.Category category2 = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("insanetg", "main"));
+                Identifier.fromNamespaceAndPath("insaneapi", "main"));
         openKeyL = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.insanetg.open", InputConstants.Type.KEYSYM, 340, category2));
+                "key.insaneapi.open", InputConstants.Type.KEYSYM, 340, category2));
         openKeyR = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.insanetg.open_right", InputConstants.Type.KEYSYM, 344, category2));
+                "key.insaneapi.open_right", InputConstants.Type.KEYSYM, 344, category2));
         //?} else {
         /^KeyMapping.Category category3 = KeyMapping.Category.register(
-                Identifier.fromNamespaceAndPath("insanetg", "main"));
+                Identifier.fromNamespaceAndPath("insaneapi", "main"));
         openKeyL = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.insanetg.open", InputConstants.Type.KEYSYM, 340, category3));
+                "key.insaneapi.open", InputConstants.Type.KEYSYM, 340, category3));
         openKeyR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.insanetg.open_right", InputConstants.Type.KEYSYM, 344, category3));
+                "key.insaneapi.open_right", InputConstants.Type.KEYSYM, 344, category3));
         ^///?}
         *///?}
 
@@ -93,7 +93,7 @@ public final class InsaneTgClient implements ClientModInitializer {
                 //?} else {
                 /*if (client.screen == null) {
                 *///?}
-                    client.setScreenAndShow(new InsaneTgMenuScreen(ENGINE, CONFIG, INDEX));
+                    client.setScreenAndShow(new InsaneApiMenuScreen(ENGINE, CONFIG, INDEX));
                 }
                 clicked = openKeyL.consumeClick() | openKeyR.consumeClick();
             }
@@ -105,9 +105,9 @@ public final class InsaneTgClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ENGINE.onDisconnect());
 
         HudElementRegistry.addLast(
-                Identifier.fromNamespaceAndPath("insanetg", "live_feed"), FEED);
+                Identifier.fromNamespaceAndPath("insaneapi", "live_feed"), FEED);
 
-        LOGGER.info("InsaneTg initialized (dump dir: {})", dumpDir);
+        LOGGER.info("InsaneApi initialized (dump dir: {})", dumpDir);
     }
 }
 

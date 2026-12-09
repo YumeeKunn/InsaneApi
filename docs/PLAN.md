@@ -1,6 +1,6 @@
-# InsaneTg — Data Format, Index & Build Plan
+# InsaneApi — Data Format, Index & Build Plan
 
-Goal: client mod (Fabric). Keybind → menu → "InsaneTg". ON karte hi player ke **loaded chunks**
+Goal: client mod (Fabric). Keybind → menu → "InsaneApi". ON karte hi player ke **loaded chunks**
 ka pura block-level data file mein save hoga — bina koi block mine kiye, server ko kuch bheje bina.
 Sirf wahi chunks jo server ne client ko bheje hain (loaded radius).
 
@@ -16,12 +16,12 @@ Insane SMP wale bedrock-ginti format se advance: yeh **har block type, har coord
 ## 1. Files — naam aur jagah
 
 ```
-<gamedir>/insane-tg/
+<gamedir>/insane-api/
   index.json                                      <- BAHAR wala index (saari files ki list + ranges + hashes)
   <serverSlug>_<yyyymmdd-hhmmss>.json.gz          <- ek dump session ki file (har start = nayi file)
   <...>.part                                      <- recording ke dauran (finalize par rename)
   <...>_snapshot.json.gz                          <- saari session files fold karke clean current-state (export se)
-e.g. insane-tg/playmc_20261206-143022.json.gz
+e.g. insane-api/playmc_20261206-143022.json.gz
 ```
 
 - Gzip ON. Recording `.part` pe, complete hone par final naam (aadhi file final naam par kabhi nahi).
@@ -33,7 +33,7 @@ Game khud chunks ko palette mein rakhta hai, hum wahi format use karenge. **Har 
 
 ```
 Header
-  format: "insanetg/session/v1"
+  format: "insaneapi/session/v1"
   minecraftVersion, dataVersion, dimension(s), modVersion
   dumpedAt (ISO time), server/world identity, playerPos (start wala), renderDistance
   chunkEntryCount, totalNonAirBlocks
@@ -70,7 +70,7 @@ Isi se start-time coverage check hota hai ("kaha se kaha tak pehle se data hai")
 
 ```json
 {
-  "format":"insanetg-index/v1",
+  "format":"insaneapi-index/v1",
   "recordings":[
     {"id":"20261206-143022",
      "file":"playmc_20261206-143022.json.gz",

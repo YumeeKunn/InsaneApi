@@ -1,14 +1,14 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.insanetg.core.DataSerializer;
-import dev.insanetg.core.ChunkData;
-import dev.insanetg.core.IndexStore;
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.DataSerializer;
+import dev.insaneapi.core.ChunkData;
+import dev.insaneapi.core.IndexStore;
+import dev.insaneapi.core.ModConfig;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -64,7 +64,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class RecordEngine {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneTg");
+    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneApi");
     private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
     private final ModConfig config;
@@ -130,7 +130,7 @@ public final class RecordEngine {
         this.server = server;
         this.dumpDir = dumpDir;
         this.worker = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "insanetg-writer");
+            Thread t = new Thread(r, "insaneapi-writer");
             t.setDaemon(true);
             return t;
         });
@@ -212,7 +212,7 @@ public final class RecordEngine {
         if (recording) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level == null || mc.player == null) {
-            sendChat("InsaneTg: join a world or server first, then start recording.");
+            sendChat("InsaneApi: join a world or server first, then start recording.");
             return;
         }
         final String ident = serverIdentity(mc);
@@ -245,7 +245,7 @@ public final class RecordEngine {
         sessionSeen.clear();
         recording = true;
 
-        sendChat("InsaneTg: recording started · " + currentFile
+        sendChat("InsaneApi: recording started · " + currentFile
                 + (coveredLine != null
                 ? " · already covered: " + coveredLine + " · only new or changed chunks will be recorded"
                 : " · no coverage yet for this server/dimension"));
@@ -280,7 +280,7 @@ public final class RecordEngine {
             sessWriter = new BufferedWriter(new OutputStreamWriter(sessGz, StandardCharsets.UTF_8));
 
             JsonObject header = new JsonObject();
-            header.addProperty("format", "insanetg/session/v1");
+            header.addProperty("format", "insaneapi/session/v1");
             header.addProperty("modVersion", "1.0.0");
             header.addProperty("minecraftVersion", "26.3");
             header.addProperty("server", ident);
@@ -302,16 +302,16 @@ public final class RecordEngine {
             sessFirstEntry = true;
             sessOpen = true;
         } catch (Throwable t) {
-            LOGGER.error("InsaneTg: failed to start session", t);
+            LOGGER.error("InsaneApi: failed to start session", t);
             recording = false;
-            pendingChat = "InsaneTg: failed to start recording (see log).";
+            pendingChat = "InsaneApi: failed to start recording (see log).";
         }
     }
 
     public void stopRecording() {
         if (!recording) return;
         recording = false;
-        chatTo(Minecraft.getInstance(), "InsaneTg: stopping, saving " + currentFile + " ...");
+        chatTo(Minecraft.getInstance(), "InsaneApi: stopping, saving " + currentFile + " ...");
         // Capture the final state of still-loaded recorded chunks (bypasses cooldown)
         try {
             Minecraft mc = Minecraft.getInstance();
@@ -383,7 +383,7 @@ public final class RecordEngine {
                     Path spawnDir = dumpDir.resolve("spawners");
                     Files.createDirectories(spawnDir);
                     JsonObject root = new JsonObject();
-                    root.addProperty("format", "insanetg-spawners/v1");
+                    root.addProperty("format", "insaneapi-spawners/v1");
                     root.addProperty("server", identity);
                     root.addProperty("generatedAt", endedIso);
                     root.addProperty("count", sessSpawners.size());
@@ -398,7 +398,7 @@ public final class RecordEngine {
                     feed.push("Spawners saved: " + sessSpawners.size() + " -> spawners/" + out.getFileName(),
                             net.minecraft.ChatFormatting.GOLD);
                 } catch (Throwable t) {
-                    LOGGER.warn("InsaneTg: spawners file write failed", t);
+                    LOGGER.warn("InsaneApi: spawners file write failed", t);
                 }
             }
 
@@ -410,7 +410,7 @@ public final class RecordEngine {
             currentFile = null;
             sessionSeen.clear();
         } catch (Throwable t) {
-            LOGGER.error("InsaneTg: finalize failed", t);
+            LOGGER.error("InsaneApi: finalize failed", t);
             sessOpen = false;
         }
     }
@@ -422,7 +422,7 @@ public final class RecordEngine {
         try {
             handleCapture(level, chunk, false);
         } catch (Throwable t) {
-            LOGGER.warn("InsaneTg: load capture failed", t);
+            LOGGER.warn("InsaneApi: load capture failed", t);
         }
     }
 
@@ -431,7 +431,7 @@ public final class RecordEngine {
         try {
             handleCapture(level, chunk, true);
         } catch (Throwable t) {
-            LOGGER.warn("InsaneTg: unload capture failed", t);
+            LOGGER.warn("InsaneApi: unload capture failed", t);
         }
     }
 
@@ -640,7 +640,7 @@ public final class RecordEngine {
                 }
             }
         } catch (Throwable t) {
-            LOGGER.warn("InsaneTg: chunk serialize/write failed", t);
+            LOGGER.warn("InsaneApi: chunk serialize/write failed", t);
         }
     }
 
@@ -729,11 +729,11 @@ public final class RecordEngine {
                 if (rec != null && "recording".equals(rec.status)) {
                     index.markStatus(rec.file, "partial", endedIso);
                 }
-                LOGGER.warn("InsaneTg: recovered partial recording {}", partialName);
+                LOGGER.warn("InsaneApi: recovered partial recording {}", partialName);
             }
             index.save();
         } catch (Throwable t) {
-            LOGGER.warn("InsaneTg: partial recovery failed", t);
+            LOGGER.warn("InsaneApi: partial recovery failed", t);
         }
     }
 
@@ -742,7 +742,7 @@ public final class RecordEngine {
     public void exportSnapshot() {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level == null) {
-            sendChat("InsaneTg: join a world or server first to export a snapshot.");
+            sendChat("InsaneApi: join a world or server first to export a snapshot.");
             return;
         }
         final String ident = serverIdentity(mc);
@@ -780,13 +780,13 @@ public final class RecordEngine {
                         folded.put(key, o);
                     }
                 } catch (Throwable t) {
-                    LOGGER.warn("InsaneTg: snapshot fold skipped unreadable file {}", rec.file, t);
+                    LOGGER.warn("InsaneApi: snapshot fold skipped unreadable file {}", rec.file, t);
                 }
             }
             String outName = slugify(ident) + "_snapshot_" + timestampNow() + ".json.gz";
             Path out = dumpDir.resolve(outName);
             JsonObject root = new JsonObject();
-            root.addProperty("format", "insanetg/snapshot/v1");
+            root.addProperty("format", "insaneapi/snapshot/v1");
             root.addProperty("exportedAt", isoNow());
             root.addProperty("server", ident);
             root.addProperty("chunkCount", folded.size());
@@ -800,10 +800,10 @@ public final class RecordEngine {
             }
             feed.push("Snapshot exported · " + folded.size() + " chunks · " + outName,
                     net.minecraft.ChatFormatting.AQUA);
-            pendingChat = "InsaneTg: snapshot exported · " + folded.size() + " chunks · " + outName;
+            pendingChat = "InsaneApi: snapshot exported · " + folded.size() + " chunks · " + outName;
         } catch (Throwable t) {
-            LOGGER.error("InsaneTg: snapshot export failed", t);
-            pendingChat = "InsaneTg: snapshot export failed (see log).";
+            LOGGER.error("InsaneApi: snapshot export failed", t);
+            pendingChat = "InsaneApi: snapshot export failed (see log).";
         }
     }
 

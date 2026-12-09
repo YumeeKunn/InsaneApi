@@ -1,7 +1,7 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
-import dev.insanetg.core.IndexStore;
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.IndexStore;
+import dev.insaneapi.core.ModConfig;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
@@ -16,10 +16,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * InsaneTg menu (English UI). Opened with the configured keybind
+ * InsaneApi menu (English UI). Opened with the configured keybind
  * (Left Shift or Right Shift by default). All display text is in English.
  */
-public final class InsaneTgMenuScreen extends Screen {
+public final class InsaneApiMenuScreen extends Screen {
 
     private static final NumberFormat NUM = NumberFormat.getInstance(Locale.US);
 
@@ -30,8 +30,8 @@ public final class InsaneTgMenuScreen extends Screen {
     private EditBox serverUrlBox;
     private EditBox serverKeyBox;
 
-    public InsaneTgMenuScreen(RecordEngine engine, ModConfig config, IndexStore index) {
-        super(Component.literal("InsaneTg"));
+    public InsaneApiMenuScreen(RecordEngine engine, ModConfig config, IndexStore index) {
+        super(Component.literal("InsaneApi"));
         this.engine = engine;
         this.config = config;
         this.index = index;
@@ -215,39 +215,39 @@ public final class InsaneTgMenuScreen extends Screen {
         } catch (Throwable ignored) {
         }
         if (v.isEmpty()) {
-            chatFeedback("InsaneTg: clipboard is empty — copy the webhook URL first");
+            chatFeedback("InsaneApi: clipboard is empty — copy the webhook URL first");
             return;
         }
         if (!DiscordSender.isValidWebhook(v)) {
-            chatFeedback("InsaneTg: invalid Discord webhook URL in clipboard");
+            chatFeedback("InsaneApi: invalid Discord webhook URL in clipboard");
             return;
         }
         config.discordWebhookUrl = v;
         config.saveQuietly();
         if (webhookBox != null) webhookBox.setValue(v);
         engine.testDiscord();
-        chatFeedback("InsaneTg: Discord webhook saved");
+        chatFeedback("InsaneApi: Discord webhook saved");
     }
 
     private void saveWebhook() {
         String v = webhookBox.getValue() == null ? "" : webhookBox.getValue().trim();
         if (!v.isEmpty() && !DiscordSender.isValidWebhook(v)) {
-            chatFeedback("InsaneTg: invalid Discord webhook URL");
+            chatFeedback("InsaneApi: invalid Discord webhook URL");
             return;
         }
         config.discordWebhookUrl = v;
         config.saveQuietly();
         engine.testDiscord();
         chatFeedback(v.isEmpty()
-                ? "InsaneTg: Discord webhook cleared (alerts off)"
-                : "InsaneTg: Discord webhook saved");
+                ? "InsaneApi: Discord webhook cleared (alerts off)"
+                : "InsaneApi: Discord webhook saved");
     }
 
     private void saveServer() {
         String url = serverUrlBox.getValue() == null ? "" : serverUrlBox.getValue().trim();
         String key = serverKeyBox.getValue() == null ? "" : serverKeyBox.getValue().trim();
         if (!url.isEmpty() && !ServerSender.isValidServerUrl(url)) {
-            chatFeedback("InsaneTg: server URL must start with http:// or https://");
+            chatFeedback("InsaneApi: server URL must start with http:// or https://");
             return;
         }
         config.serverUrl = url;
@@ -255,14 +255,14 @@ public final class InsaneTgMenuScreen extends Screen {
         config.saveQuietly();
         if (serverUrlBox != null) serverUrlBox.setValue(ServerSender.normalise(url));
         chatFeedback(url.isEmpty()
-                ? "InsaneTg: server URL cleared (panel sync off)"
-                : "InsaneTg: server URL saved -> " + ServerSender.reportUrl(url));
+                ? "InsaneApi: server URL cleared (panel sync off)"
+                : "InsaneApi: server URL saved -> " + ServerSender.reportUrl(url));
     }
 
     private void testServer() {
         String url = serverUrlBox.getValue() == null ? "" : serverUrlBox.getValue().trim();
         if (!ServerSender.isValidServerUrl(url)) {
-            chatFeedback("InsaneTg: enter a server URL first");
+            chatFeedback("InsaneApi: enter a server URL first");
             return;
         }
         config.serverUrl = url;
@@ -270,7 +270,7 @@ public final class InsaneTgMenuScreen extends Screen {
                 ? "" : serverKeyBox.getValue().trim();
         config.saveQuietly();
         engine.testServer();
-        chatFeedback("InsaneTg: testing " + ServerSender.reportUrl(url) + " ...");
+        chatFeedback("InsaneApi: testing " + ServerSender.reportUrl(url) + " ...");
     }
 
     private void chatFeedback(String message) {

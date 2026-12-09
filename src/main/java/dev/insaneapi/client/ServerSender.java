@@ -1,8 +1,8 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.ModConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * <p>Endpoint contract: {@code POST {serverUrl}/api/spawner/report}
  * <pre>
  * {
- *   "source": "insanetg",
+ *   "source": "insaneapi",
  *   "server": "play.example.net",
  *   "dimension": "overworld",
  *   "spawners": [ { "x": 12, "y": 34, "z": 56, "type": "Zombie",
@@ -33,7 +33,7 @@ import org.slf4j.LoggerFactory;
  * Async single-thread sender, batched and paced, one retry on 429.
  */
 public final class ServerSender {
-    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneTg");
+    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneApi");
     /** Spawners per request - keeps the body small and the panel happy. */
     private static final int BATCH = 25;
 
@@ -48,7 +48,7 @@ public final class ServerSender {
         this.config = config;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
         this.exec = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "insanetg-server");
+            Thread t = new Thread(r, "insaneapi-server");
             t.setDaemon(true);
             return t;
         });
@@ -124,7 +124,7 @@ public final class ServerSender {
         String url = reportUrl(config.serverUrl);
         if (url.isEmpty()) return;
         JsonObject body = new JsonObject();
-        body.addProperty("source", "insanetg");
+        body.addProperty("source", "insaneapi");
         body.addProperty("dimension", "overworld");
         body.add("spawners", batch);
         String json = body.toString();
@@ -144,11 +144,11 @@ public final class ServerSender {
                     continue;
                 }
                 if (code < 200 || code >= 300) {
-                    LOGGER.warn("InsaneTg: server report HTTP {} {}", code, resp.body());
+                    LOGGER.warn("InsaneApi: server report HTTP {} {}", code, resp.body());
                 }
                 return;
             } catch (Throwable t) {
-                LOGGER.warn("InsaneTg: server report failed: {}", t.toString());
+                LOGGER.warn("InsaneApi: server report failed: {}", t.toString());
                 return;
             }
         }
@@ -166,7 +166,7 @@ public final class ServerSender {
         if (!enabled()) return;
         exec.execute(() -> {
             JsonObject body = new JsonObject();
-            body.addProperty("source", "insanetg-test");
+            body.addProperty("source", "insaneapi-test");
             body.add("spawners", new JsonArray());
             String url = reportUrl(config.serverUrl);
             try {
@@ -177,9 +177,9 @@ public final class ServerSender {
                 String key = config.serverApiKey == null ? "" : config.serverApiKey.trim();
                 if (!key.isEmpty()) b.header("X-Api-Key", key);
                 HttpResponse<String> resp = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
-                LOGGER.info("InsaneTg: server test -> HTTP {}", resp.statusCode());
+                LOGGER.info("InsaneApi: server test -> HTTP {}", resp.statusCode());
             } catch (Throwable t) {
-                LOGGER.warn("InsaneTg: server test failed: {}", t.toString());
+                LOGGER.warn("InsaneApi: server test failed: {}", t.toString());
             }
         });
     }

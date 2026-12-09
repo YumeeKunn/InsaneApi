@@ -1,4 +1,4 @@
-package dev.insanetg.core;
+package dev.insaneapi.core;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -74,7 +74,7 @@ public final class IndexStore {
     }
 
     public static final class IndexData {
-        public String format = "insanetg-index/v1";
+        public String format = "insaneapi-index/v1";
         public List<Recording> recordings = new ArrayList<>();
         public Map<String, Coverage> coverage = new LinkedHashMap<>();
     }
@@ -94,7 +94,7 @@ public final class IndexStore {
                     if (loaded != null) {
                         if (loaded.recordings == null) loaded.recordings = new ArrayList<>();
                         if (loaded.coverage == null) loaded.coverage = new LinkedHashMap<>();
-                        if (loaded.format == null) loaded.format = "insanetg-index/v1";
+                        if (loaded.format == null) loaded.format = "insaneapi-index/v1";
                         data = loaded;
                         return;
                     }

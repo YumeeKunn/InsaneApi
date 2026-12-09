@@ -1,7 +1,7 @@
 # Shared properties for all Minecraft versions
-mod.id = "insanetg"
-mod.name = "InsaneTg"
-mod.group = "dev.insanetg"
+mod.id = "insaneapi"
+mod.name = "InsaneApi"
+mod.group = "dev.insaneapi"
 mod.version = "1.0.0"
 
 deps.fabric_loader = "0.20.1"

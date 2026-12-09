@@ -1,4 +1,4 @@
-package dev.insanetg.core;
+package dev.insaneapi.core;
 
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;

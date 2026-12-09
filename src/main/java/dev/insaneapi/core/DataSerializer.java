@@ -1,4 +1,4 @@
-package dev.insanetg.core;
+package dev.insaneapi.core;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

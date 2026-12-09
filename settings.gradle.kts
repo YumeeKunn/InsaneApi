@@ -22,4 +22,4 @@ stonecutter {
     }
 }
 
-rootProject.name = "insanetg"
+rootProject.name = "insaneapi"

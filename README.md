@@ -1,4 +1,4 @@
-# InsaneTg
+# InsaneApi
 
 A client-side Fabric mod for Minecraft. Press **Left Shift or Right Shift** to open the menu, then start
 recording: every chunk loaded by the server is read block-by-block (no mining needed) and
@@ -8,13 +8,15 @@ covered chunk range, counts and start/end entries.
 ## Features
 
 - **Keybind menu** (Left Shift or Right Shift by default, rebindable in Controls)
-- **Telegram spawner alerts** — per-type toggles (skeleton/zombie/spider/trial); unticked types are never sent
+- **Discord spawner alerts** — per-type toggles (skeleton/zombie/spider/trial); unticked types are never sent
+- **Panel/server API** — set your own **Server URL** in the menu (change it any time, any server) and
+  every detected spawner is POSTed to `{serverUrl}/api/spawner/report`
 - **Session files** — one file per dump start, streamed gzip JSON:
   - `Palette` mode (default): full block states + properties in per-section palettes,
     sparse or packed indices — lossless, small files
   - `Detailed` mode: every non-air block explicit `{x,y,z,block,props}`
   - `Filtered` mode: only tracked blocks (ores, chests, spawners, ...)
-- **External index** (`insane-tg/index.json`): every file listed with its
+- **External index** (`insane-api/index.json`): every file listed with its
   chunk range, counts, start/end times and status. On the next start the mod
   checks coverage and **skips already covered chunks** (no rewrite).
   Optional hash re-verification re-records changed chunks.
@@ -32,14 +34,46 @@ covered chunk range, counts and start/end entries.
 ## Output files
 
 ```
-insane-tg/
+insane-api/
   index.json                                          <- external file index
   <server>_<timestamp>.json.gz                       <- one dump session
   <server>_<timestamp>.json.gz.part                  <- while recording
   <server>_snapshot_<timestamp>.json.gz              <- folded export
 ```
 
-Config lives in `config/insanetg.json`.
+Config lives in `config/insaneapi.json`.
+
+## Panel / server API
+
+Open the menu (Shift) and fill in:
+
+| Field | Meaning |
+|---|---|
+| **Server URL** | Base URL of your panel, e.g. `http://127.0.0.1:3995` or `https://panel.example.com`. Saved in `config/insaneapi.json` and changeable at any time. |
+| **API key (optional)** | Sent as the `X-Api-Key` header when your panel requires it. |
+| **Send Spawners to Server** | Master switch for this channel (independent of the Discord toggles). |
+| **Test Server Connection** | Sends one empty report so you can confirm the URL works. |
+
+Request the mod makes (batched, max 25 spawners per call):
+
+```http
+POST {serverUrl}/api/spawner/report
+Content-Type: application/json
+X-Api-Key: <optional>
+```
+```json
+{
+  "source": "insaneapi",
+  "dimension": "overworld",
+  "spawners": [
+    { "x": 40, "y": 30, "z": 40, "type": "Zombie",
+      "entity": "minecraft:zombie", "chunk": [2, 2] }
+  ]
+}
+```
+
+The sender is asynchronous and paced, dedupes per spawner position for the
+process lifetime, and retries once on HTTP 429.
 
 ## Building
 
@@ -49,7 +83,7 @@ and the included Gradle wrapper:
 ```bash
 ./gradlew build            # builds 26.3, 26.2 and 1.21.11 jars
 ./gradlew buildAndCollect  # also copies them to build/libs/1.0.0/
-# jars: versions/<version>/build/libs/insanetg-1.0.0+<version>.jar
+# jars: versions/<version>/build/libs/insaneapi-1.0.0+<version>.jar
 ```
 
 ## Versions

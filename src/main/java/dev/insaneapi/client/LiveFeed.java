@@ -1,6 +1,6 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.ModConfig;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;

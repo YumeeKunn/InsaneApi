@@ -1,6 +1,6 @@
-package dev.insanetg.client;
+package dev.insaneapi.client;
 
-import dev.insanetg.core.ModConfig;
+import dev.insaneapi.core.ModConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class DiscordSender {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneTg");
+    private static final Logger LOGGER = LoggerFactory.getLogger("InsaneApi");
     private static final Pattern RETRY_AFTER = Pattern.compile("\"retry_after\"\\s*:\\s*([0-9.]+)");
 
     private final ModConfig config;
@@ -36,7 +36,7 @@ public final class DiscordSender {
         this.config = config;
         this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
         this.exec = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "insanetg-discord");
+            Thread t = new Thread(r, "insaneapi-discord");
             t.setDaemon(true);
             return t;
         });
@@ -63,7 +63,7 @@ public final class DiscordSender {
     /** Sends a one-off test message so the user can confirm the webhook works. */
     public void testMessage() {
         if (!enabled()) return;
-        exec.execute(() -> send("InsaneTg: Discord webhook connected ✓"));
+        exec.execute(() -> send("InsaneApi: Discord webhook connected ✓"));
     }
 
     private static int colorFor(String entityId, String entityName) {
@@ -101,14 +101,14 @@ public final class DiscordSender {
             embedField(sb, "Server", server);
         }
         sb.append("],");
-        sb.append("\"footer\":{\"text\":\"InsaneTg\"}");
+        sb.append("\"footer\":{\"text\":\"InsaneApi\"}");
         sb.append("}]}");
         return sb.toString();
     }
 
     public void sessionSummary(String server, int spawnerCount, String fileName) {
         if (!enabled()) return;
-        String text = "InsaneTg session finished\nServer: " + server
+        String text = "InsaneApi session finished\nServer: " + server
                 + "\nSpawners: " + spawnerCount
                 + "\nFile: " + fileName;
         exec.execute(() -> send(text));
@@ -154,11 +154,11 @@ public final class DiscordSender {
                     continue;
                 }
                 if (code < 200 || code >= 300) {
-                    LOGGER.warn("InsaneTg: discord send HTTP {} {}", code, resp.body());
+                    LOGGER.warn("InsaneApi: discord send HTTP {} {}", code, resp.body());
                 }
                 return;
             } catch (Throwable t) {
-                LOGGER.warn("InsaneTg: discord send failed", t);
+                LOGGER.warn("InsaneApi: discord send failed", t);
                 return;
             }
         }
