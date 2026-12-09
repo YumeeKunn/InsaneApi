@@ -56,8 +56,7 @@ public final class InsaneTgClient implements ClientModInitializer {
         INDEX.load();
         FEED = new LiveFeed(CONFIG);
         DiscordSender discord = new DiscordSender(CONFIG);
-        ServerSender server = new ServerSender(CONFIG);
-        ENGINE = new RecordEngine(CONFIG, INDEX, FEED, discord, server, dumpDir);
+        ENGINE = new RecordEngine(CONFIG, INDEX, FEED, discord, dumpDir);
         ENGINE.recoverPartials();
 
         //? if >=26.3 {

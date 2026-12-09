@@ -36,17 +36,6 @@ public final class ModConfig {
     public String mode = "palette";
     /** Discord webhook alerts: paste your webhook URL in the menu (saved here). Empty = off. */
     public String discordWebhookUrl = "";
-    /**
-     * Panel/server API that receives spawner + chunk data (same idea as the
-     * Discord webhook, but for your own server). Paste the base URL in the
-     * menu, e.g. http://127.0.0.1:3995 or https://panel.example.com.
-     * Empty = off. The mod POSTs to {serverUrl}/api/spawner/report.
-     */
-    public String serverUrl = "";
-    /** Optional API token sent as the X-Api-Key header. Empty = no auth. */
-    public String serverApiKey = "";
-    /** Send the spawner alert to serverUrl (independent of the Discord toggles). */
-    public boolean serverSendSpawners = true;
     /** Per-type Discord alert toggles (filtered types are never sent). */
     public boolean discordSkeleton = true;
     public boolean discordZombie = true;

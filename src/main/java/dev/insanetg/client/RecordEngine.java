@@ -71,7 +71,6 @@ public final class RecordEngine {
     private final IndexStore index;
     private final LiveFeed feed;
     private final DiscordSender discord;
-    private final ServerSender server;
     private final Path dumpDir;
     private final ExecutorService worker;
 
@@ -121,13 +120,11 @@ public final class RecordEngine {
         final Map<String, String> hashes = new HashMap<>();
     }
 
-    public RecordEngine(ModConfig config, IndexStore index, LiveFeed feed, DiscordSender discord,
-                        ServerSender server, Path dumpDir) {
+    public RecordEngine(ModConfig config, IndexStore index, LiveFeed feed, DiscordSender discord, Path dumpDir) {
         this.config = config;
         this.index = index;
         this.feed = feed;
         this.discord = discord;
-        this.server = server;
         this.dumpDir = dumpDir;
         this.worker = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "insanetg-writer");
@@ -628,15 +625,8 @@ public final class RecordEngine {
                 so.addProperty("chunkX", snap.chunkX);
                 so.addProperty("chunkZ", snap.chunkZ);
                 JsonObject prevSpawner = sessSpawners.put(snap.dimension + "|" + be.x + "|" + be.y + "|" + be.z, so);
-                if (prevSpawner == null) {
-                    if (alertOn && discord != null) {
-                        discord.spawnerFound(snap.dimension, be.x, be.y, be.z, be.spawn, entityName, identity);
-                    }
-                    // the panel API has its own on/off switch, so it does not
-                    // depend on the Discord alert toggles
-                    if (server != null) {
-                        server.spawnerFound(snap.dimension, be.x, be.y, be.z, be.spawn, entityName, identity);
-                    }
+                if (prevSpawner == null && alertOn && discord != null) {
+                    discord.spawnerFound(snap.dimension, be.x, be.y, be.z, be.spawn, entityName, identity);
                 }
             }
         } catch (Throwable t) {
@@ -811,14 +801,8 @@ public final class RecordEngine {
         if (discord != null) discord.testMessage();
     }
 
-    /** Pings the configured panel URL once so the user can confirm it works. */
-    public void testServer() {
-        if (server != null) server.testMessage();
-    }
-
     public void shutdown() {
         worker.shutdown();
         if (discord != null) discord.close();
-        if (server != null) server.close();
     }
 }

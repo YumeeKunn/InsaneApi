@@ -27,8 +27,6 @@ public final class InsaneTgMenuScreen extends Screen {
     private final ModConfig config;
     private final IndexStore index;
     private EditBox webhookBox;
-    private EditBox serverUrlBox;
-    private EditBox serverKeyBox;
 
     public InsaneTgMenuScreen(RecordEngine engine, ModConfig config, IndexStore index) {
         super(Component.literal("InsaneTg"));
@@ -160,33 +158,6 @@ public final class InsaneTgMenuScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Paste & Save from Clipboard"),
                 b -> saveWebhookFromClipboard()).bounds(x2, y2, bw, btnH).build());
         y2 += step;
-        // ---- panel / server API (changeable at any time, any server) ----
-        serverUrlBox = new EditBox(font, x2, y2, bw, btnH, Component.literal("Server URL"));
-        serverUrlBox.setMaxLength(512);
-        serverUrlBox.setValue(config.serverUrl == null ? "" : config.serverUrl);
-        serverUrlBox.setHint(Component.literal("http://127.0.0.1:3995"));
-        addRenderableWidget(serverUrlBox);
-        y2 += step;
-        serverKeyBox = new EditBox(font, x2, y2, bw, btnH, Component.literal("API key (optional)"));
-        serverKeyBox.setMaxLength(256);
-        serverKeyBox.setValue(config.serverApiKey == null ? "" : config.serverApiKey);
-        serverKeyBox.setHint(Component.literal("X-Api-Key (optional)"));
-        addRenderableWidget(serverKeyBox);
-        y2 += step;
-        addRenderableWidget(Button.builder(Component.literal("Save Server URL"),
-                b -> saveServer()).bounds(x2, y2, bw, btnH).build());
-        y2 += step;
-        addRenderableWidget(Button.builder(
-                Component.literal("Send Spawners to Server: " + onOff(config.serverSendSpawners)),
-                b -> {
-                    config.serverSendSpawners = !config.serverSendSpawners;
-                    config.saveQuietly();
-                    refresh();
-                }).bounds(x2, y2, bw, btnH).build());
-        y2 += step;
-        addRenderableWidget(Button.builder(Component.literal("Test Server Connection"),
-                b -> testServer()).bounds(x2, y2, bw, btnH).build());
-        y2 += step;
 
         addRenderableWidget(Button.builder(Component.literal("Export Snapshot"),
                 b -> engine.exportSnapshot())
@@ -241,36 +212,6 @@ public final class InsaneTgMenuScreen extends Screen {
         chatFeedback(v.isEmpty()
                 ? "InsaneTg: Discord webhook cleared (alerts off)"
                 : "InsaneTg: Discord webhook saved");
-    }
-
-    private void saveServer() {
-        String url = serverUrlBox.getValue() == null ? "" : serverUrlBox.getValue().trim();
-        String key = serverKeyBox.getValue() == null ? "" : serverKeyBox.getValue().trim();
-        if (!url.isEmpty() && !ServerSender.isValidServerUrl(url)) {
-            chatFeedback("InsaneTg: server URL must start with http:// or https://");
-            return;
-        }
-        config.serverUrl = url;
-        config.serverApiKey = key;
-        config.saveQuietly();
-        if (serverUrlBox != null) serverUrlBox.setValue(ServerSender.normalise(url));
-        chatFeedback(url.isEmpty()
-                ? "InsaneTg: server URL cleared (panel sync off)"
-                : "InsaneTg: server URL saved -> " + ServerSender.reportUrl(url));
-    }
-
-    private void testServer() {
-        String url = serverUrlBox.getValue() == null ? "" : serverUrlBox.getValue().trim();
-        if (!ServerSender.isValidServerUrl(url)) {
-            chatFeedback("InsaneTg: enter a server URL first");
-            return;
-        }
-        config.serverUrl = url;
-        config.serverApiKey = serverKeyBox == null || serverKeyBox.getValue() == null
-                ? "" : serverKeyBox.getValue().trim();
-        config.saveQuietly();
-        engine.testServer();
-        chatFeedback("InsaneTg: testing " + ServerSender.reportUrl(url) + " ...");
     }
 
     private void chatFeedback(String message) {
