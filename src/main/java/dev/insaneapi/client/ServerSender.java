@@ -65,11 +65,27 @@ public final class ServerSender {
     public static String normalise(String url) {
         if (!isValidServerUrl(url)) return "";
         String u = url.trim();
+        int q = u.indexOf('?');
+        if (q >= 0) u = u.substring(0, q);   // drop ?key=... (kept separately)
         while (u.endsWith("/")) u = u.substring(0, u.length() - 1);
         if (u.endsWith("/api/spawner/report")) {
             u = u.substring(0, u.length() - "/api/spawner/report".length());
         }
         return u;
+    }
+
+    /** Extract ?key=... / &key=... from the URL, so one box holds everything. */
+    public static String keyFromUrl(String url) {
+        if (url == null) return "";
+        int q = url.indexOf('?');
+        if (q < 0) return "";
+        for (String part : url.substring(q + 1).split("&")) {
+            if (part.length() > 4 && (part.startsWith("key=") || part.startsWith("apiKey="))) {
+                try { return java.net.URLDecoder.decode(part.substring(part.indexOf('=') + 1), "UTF-8"); }
+                catch (Exception e) { return part.substring(part.indexOf('=') + 1); }
+            }
+        }
+        return "";
     }
 
     public static String reportUrl(String url) {
@@ -135,7 +151,8 @@ public final class ServerSender {
                         .header("Content-Type", "application/json")
                         .timeout(Duration.ofSeconds(15))
                         .POST(HttpRequest.BodyPublishers.ofString(json));
-                String key = config.serverApiKey == null ? "" : config.serverApiKey.trim();
+                String key = ServerSender.keyFromUrl(config.serverUrl);
+                if (key.isEmpty()) key = config.serverApiKey == null ? "" : config.serverApiKey.trim();
                 if (!key.isEmpty()) b.header("X-Api-Key", key);
                 HttpResponse<String> resp = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
                 int code = resp.statusCode();
@@ -161,27 +178,46 @@ public final class ServerSender {
         lastSendMs = System.currentTimeMillis();
     }
 
-    /** Sends a one-off test so the user can confirm the panel URL works. */
-    public void testMessage() {
-        if (!enabled()) return;
+    /**
+     * Sends a one-off test POST so the user can confirm the panel URL + key
+     * work. Returns a human readable result (the caller prints it in chat):
+     * a silent early-return used to make the button look dead.
+     */
+    public java.util.concurrent.CompletableFuture<String> testMessage() {
+        java.util.concurrent.CompletableFuture<String> out = new java.util.concurrent.CompletableFuture<>();
+        String url = reportUrl(config.serverUrl);
+        if (url.isEmpty()) {
+            out.complete("no server URL set - paste one first (it must start with http:// or https://)");
+            return out;
+        }
         exec.execute(() -> {
             JsonObject body = new JsonObject();
             body.addProperty("source", "insaneapi-test");
             body.add("spawners", new JsonArray());
-            String url = reportUrl(config.serverUrl);
             try {
                 HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url))
                         .header("Content-Type", "application/json")
                         .timeout(Duration.ofSeconds(15))
                         .POST(HttpRequest.BodyPublishers.ofString(body.toString()));
-                String key = config.serverApiKey == null ? "" : config.serverApiKey.trim();
+                String key = ServerSender.keyFromUrl(config.serverUrl);
+                if (key.isEmpty()) key = config.serverApiKey == null ? "" : config.serverApiKey.trim();
                 if (!key.isEmpty()) b.header("X-Api-Key", key);
                 HttpResponse<String> resp = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
-                LOGGER.info("InsaneApi: server test -> HTTP {}", resp.statusCode());
+                String text = resp.body() == null ? "" : resp.body().trim();
+                if (text.length() > 160) text = text.substring(0, 160) + "...";
+                String verdict = resp.statusCode() == 200
+                        ? "OK"
+                        : (resp.statusCode() == 401 ? "WRONG API KEY" : "HTTP " + resp.statusCode());
+                String msg = verdict + " - " + url + (text.isEmpty() ? "" : " -> " + text)
+                        + (config.serverSendSpawners ? "" : "  [note: 'Send Spawners' is OFF, so nothing else will upload]");
+                LOGGER.info("InsaneApi: server test {} -> HTTP {}", url, resp.statusCode());
+                out.complete(msg);
             } catch (Throwable t) {
                 LOGGER.warn("InsaneApi: server test failed: {}", t.toString());
+                out.complete("FAILED - " + t.getClass().getSimpleName() + ": " + t.getMessage() + " (" + url + ")");
             }
         });
+        return out;
     }
 
     public void close() {

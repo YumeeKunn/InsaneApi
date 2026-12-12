@@ -812,8 +812,12 @@ public final class RecordEngine {
     }
 
     /** Pings the configured panel URL once so the user can confirm it works. */
-    public void testServer() {
-        if (server != null) server.testMessage();
+    /** Runs the panel test POST and returns what the server answered. */
+    public java.util.concurrent.CompletableFuture<String> testServer() {
+        if (server == null) {
+            return java.util.concurrent.CompletableFuture.completedFuture("no server sender");
+        }
+        return server.testMessage();
     }
 
     public void shutdown() {

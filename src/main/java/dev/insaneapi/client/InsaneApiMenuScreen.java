@@ -28,7 +28,6 @@ public final class InsaneApiMenuScreen extends Screen {
     private final IndexStore index;
     private EditBox webhookBox;
     private EditBox serverUrlBox;
-    private EditBox serverKeyBox;
 
     public InsaneApiMenuScreen(RecordEngine engine, ModConfig config, IndexStore index) {
         super(Component.literal("InsaneApi"));
@@ -164,15 +163,10 @@ public final class InsaneApiMenuScreen extends Screen {
         serverUrlBox = new EditBox(font, x2, y2, bw, btnH, Component.literal("Server URL"));
         serverUrlBox.setMaxLength(512);
         serverUrlBox.setValue(config.serverUrl == null ? "" : config.serverUrl);
-        serverUrlBox.setHint(Component.literal("http://127.0.0.1:3995"));
+        serverUrlBox.setHint(Component.literal("http://host:3995/api/spawner/report?key=YOUR_KEY"));
         addRenderableWidget(serverUrlBox);
         y2 += step;
-        serverKeyBox = new EditBox(font, x2, y2, bw, btnH, Component.literal("API key (optional)"));
-        serverKeyBox.setMaxLength(256);
-        serverKeyBox.setValue(config.serverApiKey == null ? "" : config.serverApiKey);
-        serverKeyBox.setHint(Component.literal("X-Api-Key (optional)"));
-        addRenderableWidget(serverKeyBox);
-        y2 += step;
+        // the API key now travels inside the Server URL (?key=...), no second box
         addRenderableWidget(Button.builder(Component.literal("Save Server URL"),
                 b -> saveServer()).bounds(x2, y2, bw, btnH).build());
         y2 += step;
@@ -245,18 +239,22 @@ public final class InsaneApiMenuScreen extends Screen {
 
     private void saveServer() {
         String url = serverUrlBox.getValue() == null ? "" : serverUrlBox.getValue().trim();
-        String key = serverKeyBox.getValue() == null ? "" : serverKeyBox.getValue().trim();
         if (!url.isEmpty() && !ServerSender.isValidServerUrl(url)) {
             chatFeedback("InsaneApi: server URL must start with http:// or https://");
             return;
         }
+        // the key travels inside the URL: ...?key=YOUR_KEY
         config.serverUrl = url;
-        config.serverApiKey = key;
+        config.serverApiKey = ServerSender.keyFromUrl(url);
+        // a saved URL means "yes, talk to this panel" - never leave the send
+        // switch silently off, that is what made a correct URL upload nothing
+        if (!url.isEmpty()) config.serverSendSpawners = true;
         config.saveQuietly();
         if (serverUrlBox != null) serverUrlBox.setValue(ServerSender.normalise(url));
         chatFeedback(url.isEmpty()
                 ? "InsaneApi: server URL cleared (panel sync off)"
-                : "InsaneApi: server URL saved -> " + ServerSender.reportUrl(url));
+                : "InsaneApi: server URL saved -> " + ServerSender.reportUrl(url)
+                  + "  [key from URL: " + (config.serverApiKey.isEmpty() ? "none" : "yes") + "]");
     }
 
     private void testServer() {
@@ -266,11 +264,18 @@ public final class InsaneApiMenuScreen extends Screen {
             return;
         }
         config.serverUrl = url;
-        config.serverApiKey = serverKeyBox == null || serverKeyBox.getValue() == null
-                ? "" : serverKeyBox.getValue().trim();
+        config.serverApiKey = ServerSender.keyFromUrl(config.serverUrl);
+        config.serverSendSpawners = true;
         config.saveQuietly();
-        engine.testServer();
         chatFeedback("InsaneApi: testing " + ServerSender.reportUrl(url) + " ...");
+        engine.testServer().thenAccept(reply -> {
+            try {
+                net.minecraft.client.Minecraft.getInstance().execute(
+                        () -> chatFeedback("InsaneApi: server -> " + reply));
+            } catch (Throwable ignored) {
+                chatFeedback("InsaneApi: server -> " + reply);
+            }
+        });
     }
 
     private void chatFeedback(String message) {
